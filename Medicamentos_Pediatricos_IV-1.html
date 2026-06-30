@@ -1,0 +1,1313 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#1565C0">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Meds Pediatría">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%231565C0'/%3E%3Ctext x='50' y='65' font-size='55' text-anchor='middle'%3E%F0%9F%8D%BC%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%231565C0'/%3E%3Ctext x='50' y='65' font-size='55' text-anchor='middle'%3E%F0%9F%8D%BC%3C/text%3E%3C/svg%3E">
+<link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Medicamentos%20Pedi%C3%A1tricos%20IV%22%2C%22short_name%22%3A%22Meds%20Pediatr%C3%ADa%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23F0F4F8%22%2C%22theme_color%22%3A%22%231565C0%22%7D">
+<title>Medicamentos Pediátricos IV — Enfermería</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --primary: #1565C0;
+    --primary-light: #1976D2;
+    --accent: #E91E63;
+    --success: #2E7D32;
+    --warning: #F57F17;
+    --bg: #F0F4F8;
+    --card: #FFFFFF;
+    --text: #1A1A2E;
+    --muted: #6B7280;
+    --border: #D1D5DB;
+    --photo: #FF6F00;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* HEADER */
+  header {
+    background: var(--primary);
+    color: white;
+    padding: 16px 20px 12px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+  }
+  header h1 { font-size: 1.1rem; font-weight: 700; letter-spacing: 0.3px; }
+  header p { font-size: 0.75rem; opacity: 0.8; margin-top: 2px; }
+
+  /* SEARCH & FILTERS */
+  .controls {
+    padding: 14px 16px;
+    background: white;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    position: sticky;
+    top: 64px;
+    z-index: 99;
+  }
+  .search-wrap {
+    flex: 1;
+    min-width: 180px;
+    position: relative;
+  }
+  .search-wrap input {
+    width: 100%;
+    padding: 10px 14px 10px 38px;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    font-size: 0.95rem;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .search-wrap input:focus { border-color: var(--primary); }
+  .search-wrap::before {
+    content: "🔍";
+    position: absolute;
+    left: 11px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 0.85rem;
+  }
+  .filter-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+  .filter-btn {
+    padding: 8px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: 20px;
+    background: white;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+    color: var(--muted);
+  }
+  .filter-btn.active { background: var(--primary); border-color: var(--primary); color: white; }
+  .filter-btn.photo-filter.active { background: var(--photo); border-color: var(--photo); }
+
+  /* COUNT */
+  .count-bar {
+    padding: 8px 16px;
+    font-size: 0.78rem;
+    color: var(--muted);
+    background: var(--bg);
+  }
+
+  /* TABS */
+  .tabs {
+    display: flex;
+    background: var(--primary);
+    padding: 0 16px;
+  }
+  .tab {
+    padding: 10px 18px;
+    color: rgba(255,255,255,0.65);
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+    transition: all 0.15s;
+    user-select: none;
+  }
+  .tab.active { color: white; border-bottom-color: white; }
+
+  /* VIEWS */
+  #view-lista, #view-calc { display: none; }
+  #view-lista.visible, #view-calc.visible { display: block; }
+
+  /* MEDICATION LIST */
+  .med-list {
+    padding: 12px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-width: 900px;
+    margin: 0 auto;
+  }
+  .med-card {
+    background: var(--card);
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+    border: 1px solid var(--border);
+    cursor: pointer;
+    transition: box-shadow 0.15s;
+  }
+  .med-card:hover { box-shadow: 0 4px 12px rgba(0,0,0,0.12); }
+  .med-card.expanded .card-body { display: block; }
+
+  .card-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 14px;
+    justify-content: space-between;
+  }
+  .card-left { display: flex; align-items: center; gap: 10px; }
+  .med-name {
+    font-weight: 700;
+    font-size: 0.92rem;
+    color: var(--primary);
+  }
+  .med-dosis {
+    font-size: 0.72rem;
+    color: var(--accent);
+    font-weight: 600;
+    margin-top: 1px;
+  }
+  .tags { display: flex; gap: 5px; flex-wrap: wrap; }
+  .tag {
+    font-size: 0.7rem;
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-weight: 600;
+  }
+  .tag-photo { background: #FFF3E0; color: var(--photo); border: 1px solid #FFB300; }
+  .tag-central { background: #E3F2FD; color: #1565C0; border: 1px solid #90CAF9; }
+  .tag-periferica { background: #E8F5E9; color: #2E7D32; border: 1px solid #A5D6A7; }
+
+  .chevron {
+    font-size: 0.75rem;
+    color: var(--muted);
+    transition: transform 0.2s;
+    flex-shrink: 0;
+  }
+  .med-card.expanded .chevron { transform: rotate(180deg); }
+
+  .card-body {
+    display: none;
+    border-top: 1px solid var(--border);
+    padding: 12px 14px;
+    background: #FAFBFF;
+  }
+
+  .info-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  @media (min-width: 520px) { .info-grid { grid-template-columns: 1fr 1fr 1fr; } }
+
+  .info-box {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 10px;
+  }
+  .info-label {
+    font-size: 0.68rem;
+    color: var(--muted);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    margin-bottom: 3px;
+  }
+  .info-value {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .obs-box {
+    background: #FFFDE7;
+    border: 1px solid #FDD835;
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 0.82rem;
+    color: #5D4037;
+  }
+  .obs-box strong { display: block; font-size: 0.7rem; color: var(--warning); text-transform: uppercase; margin-bottom: 2px; }
+
+  .calc-btn-inline {
+    display: inline-block;
+    margin-top: 10px;
+    padding: 8px 16px;
+    background: var(--primary);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .calc-btn-inline:hover { background: var(--primary-light); }
+
+  /* CALCULATOR VIEW */
+  .calc-container {
+    padding: 16px;
+    max-width: 600px;
+    margin: 0 auto;
+  }
+  .calc-card {
+    background: white;
+    border-radius: 14px;
+    padding: 20px;
+    border: 1px solid var(--border);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  }
+  .calc-card h2 {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--primary);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .form-group { margin-bottom: 14px; }
+  .form-group label {
+    display: block;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    margin-bottom: 5px;
+  }
+  .form-group select,
+  .form-group input {
+    width: 100%;
+    padding: 11px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    font-size: 0.9rem;
+    background: white;
+    outline: none;
+    transition: border-color 0.2s;
+    color: var(--text);
+  }
+  .form-group select:focus,
+  .form-group input:focus { border-color: var(--primary); }
+
+  .inline-group { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+  .calc-btn {
+    width: 100%;
+    padding: 13px;
+    background: var(--primary);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.15s;
+    margin-top: 4px;
+  }
+  .calc-btn:hover { background: var(--primary-light); }
+
+  .result-panel {
+    margin-top: 16px;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 2px solid var(--primary);
+  }
+  .result-header {
+    background: var(--primary);
+    color: white;
+    padding: 10px 16px;
+    font-size: 0.85rem;
+    font-weight: 700;
+  }
+  .result-body { padding: 14px 16px; }
+  .result-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .result-item:last-child { border-bottom: none; }
+  .result-label { font-size: 0.82rem; color: var(--muted); }
+  .result-value { font-size: 1rem; font-weight: 800; color: var(--primary); }
+  .result-value.big { font-size: 1.3rem; color: var(--success); }
+
+  .alert-photo {
+    margin-top: 10px;
+    padding: 10px 14px;
+    background: #FFF3E0;
+    border: 1px solid #FFB300;
+    border-radius: 8px;
+    font-size: 0.82rem;
+    color: #E65100;
+    font-weight: 600;
+  }
+  .alert-obs {
+    margin-top: 10px;
+    padding: 10px 14px;
+    background: #FFFDE7;
+    border: 1px solid #FDD835;
+    border-radius: 8px;
+    font-size: 0.82rem;
+    color: #5D4037;
+  }
+
+  .empty { text-align: center; padding: 40px 20px; color: var(--muted); font-size: 0.9rem; }
+
+  /* Quick preview in header */
+  .med-quick {
+    font-size: 0.72rem;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🍼 Medicamentos Pediátricos IV — Enfermería</h1>
+  <p>Diluciones, dosis por kg y tiempos de administración</p>
+</header>
+
+<div class="tabs">
+  <div class="tab active" onclick="switchTab('lista')">📋 Medicamentos</div>
+  <div class="tab" onclick="switchTab('calc')">🧮 Calculadora</div>
+</div>
+
+<div id="view-lista" class="visible">
+  <div class="controls">
+    <div class="search-wrap">
+      <input type="text" id="searchInput" placeholder="Buscar medicamento…" oninput="renderList()" />
+    </div>
+    <div class="filter-btns">
+      <button class="filter-btn active" onclick="setFilter('todos', this)">Todos</button>
+      <button class="filter-btn" onclick="setFilter('central', this)">Vía Central</button>
+      <button class="filter-btn" onclick="setFilter('periferica', this)">Vía Periférica</button>
+      <button class="filter-btn photo-filter" onclick="setFilter('foto', this)">☀️ Fotoprot.</button>
+    </div>
+  </div>
+  <div class="count-bar" id="countBar"></div>
+  <div class="med-list" id="medList"></div>
+</div>
+
+<div id="view-calc">
+  <div class="calc-container">
+    <div class="calc-card">
+      <h2>🧮 Calculadora de Dilución</h2>
+      <div class="form-group">
+        <label>Medicamento</label>
+        <select id="calcMed" onchange="updateCalcInfo()">
+          <option value="">— Seleccionar —</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Vía de Administración</label>
+        <select id="calcVia" onchange="updateCalcInfo()">
+          <option value="central">Vía Central</option>
+          <option value="periferica">Vía Periférica</option>
+        </select>
+      </div>
+      <div class="inline-group">
+        <div class="form-group">
+          <label>Dosis Prescrita</label>
+          <input type="number" id="calcDosis" placeholder="ej. 500" step="any" min="0" />
+        </div>
+        <div class="form-group">
+          <label>Unidad</label>
+          <select id="calcUnidad">
+            <option value="mg">mg</option>
+            <option value="g">g</option>
+            <option value="mcg">mcg</option>
+            <option value="UI">UI</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group" id="concRow">
+        <label>Concentración Objetivo (mg/mL)</label>
+        <input type="number" id="calcConc" placeholder="ej. 5" step="any" min="0" />
+        <small style="color:var(--muted);font-size:0.75rem;margin-top:4px;display:block;" id="concHint"></small>
+      </div>
+      <button class="calc-btn" onclick="calcular()">Calcular</button>
+      <div id="resultPanel" style="display:none;"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const meds = [
+  {
+    nombre: "Aciclovir",
+    dosis_kg: "5–10 mg/kg/dosis c/8h",
+    central: "10 mg/mL",
+    periferica: "5–7 mg/mL",
+    t_central: "1 hora",
+    t_periferica: "1 hora",
+    foto: false,
+    obs: "Dilución: restricción volumen 7 mg/mL",
+    conc_central: 10,
+    conc_periferica: 6
+  },
+  {
+    nombre: "Ácido Tranexámico",
+    dosis_kg: "10–15 mg/kg/dosis c/8h",
+    central: "100 mg/mL",
+    periferica: "10 mg/mL",
+    t_central: "30–60 min",
+    t_periferica: "30–60 min",
+    foto: false,
+    obs: "",
+    conc_central: 100,
+    conc_periferica: 10
+  },
+  {
+    nombre: "Ácido Valproico",
+    dosis_kg: "Carga 15–20 mg/kg; mant. 20–40 mg/kg/día",
+    central: "10 mg/mL",
+    periferica: "—",
+    t_central: "1 hora",
+    t_periferica: "—",
+    foto: false,
+    obs: "",
+    conc_central: 10,
+    conc_periferica: null
+  },
+  {
+    nombre: "Amikacina",
+    dosis_kg: "15 mg/kg/día c/24h (o 7,5 mg/kg c/12h)",
+    central: "5 mg/mL",
+    periferica: "0,25–5 mg/mL",
+    t_central: "1 hora",
+    t_periferica: "1 hora",
+    foto: false,
+    obs: "Dilución: restricción volumen 10 mg/mL",
+    conc_central: 5,
+    conc_periferica: 2.5
+  },
+  {
+    nombre: "Amoxicilina + Ác. Clavulánico",
+    dosis_kg: "25–50 mg/kg/día c/8h (según amoxicilina)",
+    central: "10 mg/mL",
+    periferica: "—",
+    t_central: "30–60 min",
+    t_periferica: "—",
+    foto: false,
+    obs: "*Dilución en relación a amoxicilina. Solo en SF",
+    conc_central: 10,
+    conc_periferica: null
+  },
+  {
+    nombre: "Ampicilina",
+    dosis_kg: "100–200 mg/kg/día c/6h (hasta 400 mg/kg/día en meningitis)",
+    central: "100 mg/mL",
+    periferica: "30 mg/mL",
+    t_central: "3–5 min",
+    t_periferica: "15–30 min",
+    foto: false,
+    obs: "SF más estable",
+    conc_central: 100,
+    conc_periferica: 30
+  },
+  {
+    nombre: "Ampicilina + Sulbactam",
+    dosis_kg: "100–200 mg/kg/día c/6h (según ampicilina)",
+    central: "—",
+    periferica: "15–30 mg/mL*",
+    t_central: "—",
+    t_periferica: "30–60 min",
+    foto: false,
+    obs: "*Dilución en relación a ampicilina. En SF más estable",
+    conc_central: null,
+    conc_periferica: 22
+  },
+  {
+    nombre: "Anfotericina Liposomal",
+    dosis_kg: "3–5 mg/kg/día c/24h",
+    central: "0,5–1 mg/mL",
+    periferica: "—",
+    t_central: "2 horas",
+    t_periferica: "—",
+    foto: true,
+    obs: "Usar filtro SUM F y diluir en SG5%",
+    conc_central: 0.75,
+    conc_periferica: null
+  },
+  {
+    nombre: "Anidulafungina",
+    dosis_kg: "Carga 200 mg, mant. 100 mg/día (dosis fija, no por kg)",
+    central: "0,4–0,7 mg/mL",
+    periferica: "—",
+    t_central: "1–2 horas",
+    t_periferica: "—",
+    foto: true,
+    obs: "",
+    conc_central: 0.55,
+    conc_periferica: null
+  },
+  {
+    nombre: "Azitromicina",
+    dosis_kg: "10 mg/kg/día c/24h",
+    central: "1–2 mg/mL",
+    periferica: "—",
+    t_central: "1 a 3 horas",
+    t_periferica: "—",
+    foto: false,
+    obs: "",
+    conc_central: 1.5,
+    conc_periferica: null
+  },
+  {
+    nombre: "Betametasona",
+    dosis_kg: "0,1–0,2 mg/kg/día",
+    central: "1 mg/mL",
+    periferica: "—",
+    t_central: "En bolo o hasta 60 min",
+    t_periferica: "—",
+    foto: false,
+    obs: "",
+    conc_central: 1,
+    conc_periferica: null
+  },
+  {
+    nombre: "Caspofungina",
+    dosis_kg: "Carga 70 mg, mant. 50 mg/día (adulto); 50 mg/m²/día (pediatría)",
+    central: "0,2–0,5 mg/mL",
+    periferica: "—",
+    t_central: "1 hora",
+    t_periferica: "—",
+    foto: false,
+    obs: "",
+    conc_central: 0.35,
+    conc_periferica: null
+  },
+  {
+    nombre: "Cefazolina",
+    dosis_kg: "50–100 mg/kg/día c/8h",
+    central: "70–100 mg/mL",
+    periferica: "—",
+    t_central: "En bolo o hasta 60 min",
+    t_periferica: "—",
+    foto: false,
+    obs: "",
+    conc_central: 85,
+    conc_periferica: null
+  },
+  {
+    nombre: "Cefepime",
+    dosis_kg: "100–150 mg/kg/día c/8–12h",
+    central: "100 mg/mL",
+    periferica: "20–40 mg/mL",
+    t_central: "20–30 min",
+    t_periferica: "20–30 min",
+    foto: false,
+    obs: "",
+    conc_central: 100,
+    conc_periferica: 30
+  },
+  {
+    nombre: "Cefotaxima",
+    dosis_kg: "100–200 mg/kg/día c/6–8h",
+    central: "100 mg/mL",
+    periferica: "20–40 mg/mL",
+    t_central: "20–30 min",
+    t_periferica: "20–30 min",
+    foto: false,
+    obs: "",
+    conc_central: 100,
+    conc_periferica: 30
+  },
+  {
+    nombre: "Ceftazidima",
+    dosis_kg: "100–150 mg/kg/día c/8h",
+    central: "180 mg/mL",
+    periferica: "20–40 mg/mL",
+    t_central: "15–30 min",
+    t_periferica: "15–30 min",
+    foto: false,
+    obs: "",
+    conc_central: 180,
+    conc_periferica: 30
+  },
+  {
+    nombre: "Ceftriaxona",
+    dosis_kg: "50–100 mg/kg/día c/12–24h",
+    central: "40 mg/mL",
+    periferica: "—",
+    t_central: "15–30 min",
+    t_periferica: "—",
+    foto: true,
+    obs: "",
+    conc_central: 40,
+    conc_periferica: null
+  },
+  {
+    nombre: "Cefuroxima",
+    dosis_kg: "75–150 mg/kg/día c/8h",
+    central: "100 mg/mL",
+    periferica: "30 mg/mL",
+    t_central: "15–30 min",
+    t_periferica: "15–30 min",
+    foto: true,
+    obs: "",
+    conc_central: 100,
+    conc_periferica: 30
+  },
+  {
+    nombre: "Ciprofloxacino",
+    dosis_kg: "10 mg/kg/dosis c/12h (pediatría)",
+    central: "2 mg/mL",
+    periferica: "2 mg/mL",
+    t_central: "1 hora",
+    t_periferica: "1 hora",
+    foto: false,
+    obs: "",
+    conc_central: 2,
+    conc_periferica: 2
+  },
+  {
+    nombre: "Clindamicina",
+    dosis_kg: "20–40 mg/kg/día c/6–8h",
+    central: "6–18 mg/mL",
+    periferica: "—",
+    t_central: "1 hora",
+    t_periferica: "—",
+    foto: false,
+    obs: "",
+    conc_central: 12,
+    conc_periferica: null
+  },
+  {
+    nombre: "Clorfenamina",
+    dosis_kg: "0,2–0,4 mg/kg/día c/6–8h",
+    central: "1–2 mg/mL",
+    periferica: "—",
+    t_central: "En bolo",
+    t_periferica: "—",
+    foto: false,
+    obs: "",
+    conc_central: 1.5,
+    conc_periferica: null
+  },
+  {
+    nombre: "Clorazepato",
+    dosis_kg: "No estandarizada por kg (dosis fija adulto)",
+    central: "50 mg/mL",
+    periferica: "10–20 mg/mL",
+    t_central: "1 hora",
+    t_periferica: "1 hora",
+    foto: false,
+    obs: "",
+    conc_central: 50,
+    conc_periferica: 15
+  },
+  {
+    nombre: "Cotrimoxazol",
+    dosis_kg: "8–10 mg/kg/día (según trimetoprim) c/12h",
+    central: "0,64 mg/mL",
+    periferica: "—",
+    t_central: "1–2 horas",
+    t_periferica: "—",
+    foto: false,
+    obs: "Incompatible con SF. Diluir en SG5%",
+    conc_central: 0.64,
+    conc_periferica: null
+  },
+  {
+    nombre: "Daptomicina",
+    dosis_kg: "4–6 mg/kg/día c/24h",
+    central: "20 mg/mL",
+    periferica: "14 mg/mL",
+    t_central: "1 hora",
+    t_periferica: "1 hora",
+    foto: false,
+    obs: "Uso inmediato",
+    conc_central: 20,
+    conc_periferica: 14
+  },
+  {
+    nombre: "Dexametasona",
+    dosis_kg: "0,15–0,6 mg/kg/día",
+    central: "4 mg/mL",
+    periferica: "0,1–1 mg/mL",
+    t_central: "Bolo lento – 30 min",
+    t_periferica: "Bolo lento – 30 min",
+    foto: false,
+    obs: "Dosis >10 mg: administrar en 15–30 min",
+    conc_central: 4,
+    conc_periferica: 0.5
+  },
+  {
+    nombre: "Diazepam",
+    dosis_kg: "0,1–0,3 mg/kg/dosis",
+    central: "No diluir",
+    periferica: "No diluir",
+    t_central: "Bolo lento (mín. 3 min)",
+    t_periferica: "Bolo lento (mín. 3 min)",
+    foto: false,
+    obs: "No diluir",
+    conc_central: null,
+    conc_periferica: null
+  },
+  {
+    nombre: "Dobutamina",
+    dosis_kg: "2–20 mcg/kg/min (infusión continua)",
+    central: "0,1 mg/mL",
+    periferica: "—",
+    t_central: "15–20 min",
+    t_periferica: "—",
+    foto: false,
+    obs: "",
+    conc_central: 0.1,
+    conc_periferica: null
+  },
+  {
+    nombre: "Fenitoína",
+    dosis_kg: "Carga 15–20 mg/kg; mant. 4–7 mg/kg/día",
+    central: "10 mg/mL",
+    periferica: "5 mg/mL",
+    t_central: "20–30 min",
+    t_periferica: "1 hora",
+    foto: false,
+    obs: "",
+    conc_central: 10,
+    conc_periferica: 5
+  },
+  {
+    nombre: "Fenobarbital",
+    dosis_kg: "Carga 15–20 mg/kg; mant. 3–5 mg/kg/día",
+    central: "20 mg/mL",
+    periferica: "10 mg/mL",
+    t_central: "15 min",
+    t_periferica: "1 hora",
+    foto: false,
+    obs: "",
+    conc_central: 20,
+    conc_periferica: 10
+  },
+  {
+    nombre: "Fitomenadiona (Vitamina K)",
+    dosis_kg: "0,3 mg/kg/dosis (máx. 10 mg)",
+    central: "10 mg/mL",
+    periferica: "2 mg/mL",
+    t_central: "15 min",
+    t_periferica: "15–30 min",
+    foto: false,
+    obs: "Solo usar SG5%",
+    conc_central: 10,
+    conc_periferica: 2
+  },
+  {
+    nombre: "Fluconazol",
+    dosis_kg: "6–12 mg/kg/día c/24h",
+    central: "2 mg/mL",
+    periferica: "—",
+    t_central: "1 a 2 horas",
+    t_periferica: "—",
+    foto: false,
+    obs: "",
+    conc_central: 2,
+    conc_periferica: null
+  },
+  {
+    nombre: "Furosemida",
+    dosis_kg: "0,5–1 mg/kg/dosis (hasta 6 mg/kg en casos graves)",
+    central: "10 mg/mL",
+    periferica: "—",
+    t_central: "15–30 min",
+    t_periferica: "—",
+    foto: true,
+    obs: "",
+    conc_central: 10,
+    conc_periferica: null
+  },
+  {
+    nombre: "Gentamicina",
+    dosis_kg: "5–7 mg/kg/día c/24h",
+    central: "1–2 mg/mL",
+    periferica: "—",
+    t_central: "1 hora",
+    t_periferica: "—",
+    foto: false,
+    obs: "",
+    conc_central: 1.5,
+    conc_periferica: null
+  },
+  {
+    nombre: "Haloperidol",
+    dosis_kg: "0,05–0,15 mg/kg/día",
+    central: "0,1 mg/mL",
+    periferica: "—",
+    t_central: "30 minutos",
+    t_periferica: "—",
+    foto: false,
+    obs: "",
+    conc_central: 0.1,
+    conc_periferica: null
+  },
+  {
+    nombre: "Hidrocortisona",
+    dosis_kg: "1–2 mg/kg/dosis c/6–8h",
+    central: "5 mg/mL",
+    periferica: "—",
+    t_central: "Bolo lento – 30 min",
+    t_periferica: "—",
+    foto: false,
+    obs: "",
+    conc_central: 5,
+    conc_periferica: null
+  },
+  {
+    nombre: "Imipenem",
+    dosis_kg: "60–100 mg/kg/día c/6h",
+    central: "3,5 mg/mL",
+    periferica: "—",
+    t_central: "1 hora",
+    t_periferica: "—",
+    foto: false,
+    obs: "",
+    conc_central: 3.5,
+    conc_periferica: null
+  },
+  {
+    nombre: "Ketoprofeno",
+    dosis_kg: "1–2 mg/kg/día c/8–12h",
+    central: "10 mg/mL",
+    periferica: "1 mg/mL",
+    t_central: "En bolo",
+    t_periferica: "1 hora",
+    foto: true,
+    obs: "Dosis <500 mg: 15–30 min · Dosis >500 mg: 40–60 min",
+    conc_central: 10,
+    conc_periferica: 1
+  },
+  {
+    nombre: "Ketorolaco",
+    dosis_kg: "0,5–1 mg/kg/dosis (máx. 30 mg)",
+    central: "30 mg/mL",
+    periferica: "0,8 mg/mL",
+    t_central: "En bolo",
+    t_periferica: "En bolo",
+    foto: false,
+    obs: "",
+    conc_central: 30,
+    conc_periferica: 0.8
+  },
+  {
+    nombre: "Levetiracetam",
+    dosis_kg: "Carga 20–60 mg/kg; mant. 20–40 mg/kg/día c/12h",
+    central: "15 mg/mL",
+    periferica: "—",
+    t_central: "15 min – 1 hora",
+    t_periferica: "—",
+    foto: false,
+    obs: "",
+    conc_central: 15,
+    conc_periferica: null
+  },
+  {
+    nombre: "Linezolid",
+    dosis_kg: "10 mg/kg/dosis c/8h (pediatría)",
+    central: "2 mg/mL",
+    periferica: "2 mg/mL",
+    t_central: "1 hora",
+    t_periferica: "1 hora",
+    foto: false,
+    obs: "Bolsa lista para usar",
+    conc_central: 2,
+    conc_periferica: 2
+  },
+  {
+    nombre: "Meropenem",
+    dosis_kg: "60–120 mg/kg/día c/8h",
+    central: "10–50 mg/mL",
+    periferica: "—",
+    t_central: "15–30 min",
+    t_periferica: "—",
+    foto: false,
+    obs: "",
+    conc_central: 30,
+    conc_periferica: null
+  },
+  {
+    nombre: "Metamisol",
+    dosis_kg: "10–20 mg/kg/dosis c/6–8h",
+    central: "10 mg/mL",
+    periferica: "—",
+    t_central: "1 hora",
+    t_periferica: "—",
+    foto: true,
+    obs: "",
+    conc_central: 10,
+    conc_periferica: null
+  },
+  {
+    nombre: "Metilprednisolona",
+    dosis_kg: "1–2 mg/kg/día (pulsos hasta 30 mg/kg)",
+    central: "125 mg/mL",
+    periferica: "—",
+    t_central: "3–15 min",
+    t_periferica: "—",
+    foto: false,
+    obs: "En infusión: dilución 2,5 mg/mL",
+    conc_central: 125,
+    conc_periferica: null
+  },
+  {
+    nombre: "Metoclopramida",
+    dosis_kg: "0,1–0,15 mg/kg/dosis c/8h",
+    central: "5 mg/mL",
+    periferica: "0,5 mg/mL",
+    t_central: "1 hora",
+    t_periferica: "1 hora",
+    foto: true,
+    obs: "",
+    conc_central: 5,
+    conc_periferica: 0.5
+  },
+  {
+    nombre: "Metronidazol",
+    dosis_kg: "7,5 mg/kg/dosis c/8h",
+    central: "5 mg/mL",
+    periferica: "5 mg/mL",
+    t_central: "3–5 min",
+    t_periferica: "30 min",
+    foto: false,
+    obs: "",
+    conc_central: 5,
+    conc_periferica: 5
+  },
+  {
+    nombre: "Omeprazol",
+    dosis_kg: "0,5–1 mg/kg/día c/24h",
+    central: "4 mg/mL",
+    periferica: "—",
+    t_central: "15–30 min",
+    t_periferica: "—",
+    foto: false,
+    obs: "Velocidad de administración: 4 mg/min",
+    conc_central: 4,
+    conc_periferica: null
+  },
+  {
+    nombre: "Ondansetrón",
+    dosis_kg: "0,1–0,15 mg/kg/dosis (máx. 4–8 mg)",
+    central: "1 mg/mL",
+    periferica: "—",
+    t_central: "Bolo lento",
+    t_periferica: "—",
+    foto: false,
+    obs: "",
+    conc_central: 1,
+    conc_periferica: null
+  },
+  {
+    nombre: "Penicilina G",
+    dosis_kg: "100.000–400.000 UI/kg/día c/4–6h",
+    central: "50.000 UI/mL",
+    periferica: "—",
+    t_central: "15–30 min",
+    t_periferica: "—",
+    foto: false,
+    obs: "",
+    conc_central: null,
+    conc_periferica: null
+  },
+  {
+    nombre: "Piperacilina / Tazobactam",
+    dosis_kg: "100 mg/kg/dosis c/6–8h (según piperacilina)",
+    central: "50–90 mg/mL",
+    periferica: "—",
+    t_central: "30 min",
+    t_periferica: "—",
+    foto: false,
+    obs: "",
+    conc_central: 70,
+    conc_periferica: null
+  },
+  {
+    nombre: "Ranitidina",
+    dosis_kg: "2–4 mg/kg/día c/8–12h",
+    central: "2,5 mg/mL",
+    periferica: "0,5 mg/mL",
+    t_central: "15–30 min",
+    t_periferica: "15–30 min",
+    foto: true,
+    obs: "",
+    conc_central: 2.5,
+    conc_periferica: 0.5
+  },
+  {
+    nombre: "Sulfato de Magnesio",
+    dosis_kg: "25–50 mg/kg/dosis (máx. 2 g/dosis)",
+    central: "60–200 mg/mL",
+    periferica: "—",
+    t_central: "60–90 min",
+    t_periferica: "—",
+    foto: false,
+    obs: "Ampolla = 1250 mg / 5 mL",
+    conc_central: 130,
+    conc_periferica: null
+  },
+  {
+    nombre: "Vancomicina",
+    dosis_kg: "10–15 mg/kg/dosis c/6–8h",
+    central: "1–5 mg/mL",
+    periferica: "—",
+    t_central: "1–2 horas",
+    t_periferica: "—",
+    foto: true,
+    obs: "Velocidad máx: 10 mg/min",
+    conc_central: 3,
+    conc_periferica: null
+  },
+  {
+    nombre: "Voriconazol",
+    dosis_kg: "Carga 6 mg/kg c/12h (1er día); mant. 4 mg/kg c/12h",
+    central: "1–5 mg/mL",
+    periferica: "—",
+    t_central: "1–2 horas",
+    t_periferica: "—",
+    foto: false,
+    obs: "Velocidad de administración: 3 mg/kg/hora",
+    conc_central: 3,
+    conc_periferica: null
+  }
+];
+
+// Sort alphabetically
+meds.sort((a,b) => a.nombre.localeCompare(b.nombre, 'es'));
+
+let activeFilter = 'todos';
+
+function setFilter(filter, btn) {
+  activeFilter = filter;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderList();
+}
+
+function renderList() {
+  const q = document.getElementById('searchInput').value.toLowerCase().trim();
+  const list = document.getElementById('medList');
+  const countBar = document.getElementById('countBar');
+
+  let filtered = meds.filter(m => {
+    const matchSearch = !q || m.nombre.toLowerCase().includes(q);
+    if (!matchSearch) return false;
+    if (activeFilter === 'central') return m.central !== '—' && m.central !== 'No diluir';
+    if (activeFilter === 'periferica') return m.periferica !== '—' && m.periferica !== 'No diluir';
+    if (activeFilter === 'foto') return m.foto;
+    return true;
+  });
+
+  countBar.textContent = `${filtered.length} medicamento${filtered.length !== 1 ? 's' : ''}`;
+
+  if (filtered.length === 0) {
+    list.innerHTML = '<div class="empty">No se encontraron medicamentos</div>';
+    return;
+  }
+
+  list.innerHTML = filtered.map(m => {
+    const hasCentral = m.central !== '—' && m.central;
+    const hasPeriferica = m.periferica !== '—' && m.periferica;
+    const tags = [
+      m.foto ? `<span class="tag tag-photo">☀️ Fotoprot.</span>` : '',
+      hasCentral ? `<span class="tag tag-central">Central</span>` : '',
+      hasPeriferica ? `<span class="tag tag-periferica">Periférica</span>` : ''
+    ].join('');
+
+    const tC = m.t_central !== '—' ? m.t_central : '—';
+    const tP = m.t_periferica !== '—' ? m.t_periferica : '—';
+
+    return `
+    <div class="med-card" onclick="toggleCard(this)">
+      <div class="card-header">
+        <div class="card-left">
+          <div>
+            <div class="med-name">${m.nombre}</div>
+            <div class="med-dosis">⚖️ ${m.dosis_kg || '—'}</div>
+            <div class="tags">${tags}</div>
+          </div>
+        </div>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="card-body">
+        <div class="info-grid">
+          <div class="info-box">
+            <div class="info-label">Dilución Central</div>
+            <div class="info-value">${m.central || '—'}</div>
+          </div>
+          <div class="info-box">
+            <div class="info-label">Dilución Periférica</div>
+            <div class="info-value">${m.periferica || '—'}</div>
+          </div>
+          <div class="info-box">
+            <div class="info-label">Tiempo Central</div>
+            <div class="info-value">${tC}</div>
+          </div>
+          <div class="info-box">
+            <div class="info-label">Tiempo Periférica</div>
+            <div class="info-value">${tP}</div>
+          </div>
+          <div class="info-box">
+            <div class="info-label">Fotoprotecc.</div>
+            <div class="info-value">${m.foto ? '☀️ SÍ' : 'No'}</div>
+          </div>
+          <div class="info-box" style="grid-column: 1 / -1;">
+            <div class="info-label">Dosis por Kg de Peso</div>
+            <div class="info-value">${m.dosis_kg || '—'}</div>
+          </div>
+        </div>
+        ${m.obs ? `<div class="obs-box"><strong>⚠ Observación</strong>${m.obs}</div>` : ''}
+        <button class="calc-btn-inline" onclick="event.stopPropagation(); irCalc('${m.nombre}')">🧮 Calcular dilución</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function toggleCard(card) {
+  card.classList.toggle('expanded');
+}
+
+function switchTab(tab) {
+  document.querySelectorAll('.tab').forEach((t, i) => t.classList.remove('active'));
+  document.querySelectorAll('.tab')[tab === 'lista' ? 0 : 1].classList.add('active');
+  document.getElementById('view-lista').classList.toggle('visible', tab === 'lista');
+  document.getElementById('view-calc').classList.toggle('visible', tab === 'calc');
+}
+
+function irCalc(nombre) {
+  switchTab('calc');
+  const sel = document.getElementById('calcMed');
+  sel.value = nombre;
+  updateCalcInfo();
+  window.scrollTo(0, 0);
+}
+
+function populateSelect() {
+  const sel = document.getElementById('calcMed');
+  meds.forEach(m => {
+    const opt = document.createElement('option');
+    opt.value = m.nombre;
+    opt.textContent = m.nombre;
+    sel.appendChild(opt);
+  });
+}
+
+function updateCalcInfo() {
+  const nombre = document.getElementById('calcMed').value;
+  const via = document.getElementById('calcVia').value;
+  const hint = document.getElementById('concHint');
+  document.getElementById('resultPanel').style.display = 'none';
+
+  if (!nombre) { hint.textContent = ''; return; }
+  const m = meds.find(x => x.nombre === nombre);
+  if (!m) return;
+
+  if (via === 'central') {
+    hint.textContent = m.central ? `Rango recomendado: ${m.central}` : 'Sin datos para vía central';
+    if (m.conc_central) document.getElementById('calcConc').value = m.conc_central;
+  } else {
+    hint.textContent = m.periferica && m.periferica !== '—' ? `Rango recomendado: ${m.periferica}` : 'Sin datos / no recomendado por vía periférica';
+    if (m.conc_periferica) document.getElementById('calcConc').value = m.conc_periferica;
+  }
+}
+
+function calcular() {
+  const nombre = document.getElementById('calcMed').value;
+  const via = document.getElementById('calcVia').value;
+  const dosisRaw = parseFloat(document.getElementById('calcDosis').value);
+  const unidad = document.getElementById('calcUnidad').value;
+  const concTarget = parseFloat(document.getElementById('calcConc').value);
+  const panel = document.getElementById('resultPanel');
+
+  if (!nombre) { alert('Selecciona un medicamento.'); return; }
+  if (isNaN(dosisRaw) || dosisRaw <= 0) { alert('Ingresa una dosis válida.'); return; }
+  if (isNaN(concTarget) || concTarget <= 0) { alert('Ingresa una concentración objetivo válida.'); return; }
+
+  const m = meds.find(x => x.nombre === nombre);
+
+  // Convert dose to mg
+  let dosisMg = dosisRaw;
+  if (unidad === 'g') dosisMg = dosisRaw * 1000;
+  if (unidad === 'mcg') dosisMg = dosisRaw / 1000;
+
+  // Volumen total necesario
+  const volTotal = dosisMg / concTarget;
+  const volDisolvente = volTotal; // The drug volume from the vial is typically small vs diluent; simplified calc
+
+  const tiempoAdm = via === 'central' ? m.t_central : m.t_periferica;
+  const dilRange = via === 'central' ? m.central : m.periferica;
+
+  let alertaFoto = m.foto ? `<div class="alert-photo">☀️ FOTOPROTECC. NECESARIA — Proteger la bolsa/jeringa de la luz durante la infusión.</div>` : '';
+  let alertaObs = m.obs ? `<div class="alert-obs">⚠ ${m.obs}</div>` : '';
+
+  // Rate if we can parse time
+  let rateHtml = '';
+  if (tiempoAdm && tiempoAdm !== '—') {
+    let mins = null;
+    const mH = tiempoAdm.match(/(\d+)\s*hora/i);
+    const mM = tiempoAdm.match(/(\d+)[–\-](\d+)\s*min/i);
+    const mM2 = tiempoAdm.match(/(\d+)\s*min/i);
+    if (mH) mins = parseInt(mH[1]) * 60;
+    else if (mM) mins = (parseInt(mM[1]) + parseInt(mM[2])) / 2;
+    else if (mM2) mins = parseInt(mM2[1]);
+
+    if (mins && mins > 0) {
+      const rateMlMin = (volTotal / mins).toFixed(2);
+      const rateMlH = (volTotal / (mins / 60)).toFixed(1);
+      rateHtml = `
+        <div class="result-item">
+          <span class="result-label">Velocidad estimada</span>
+          <span class="result-value">${rateMlH} mL/h · ${rateMlMin} mL/min</span>
+        </div>`;
+    }
+  }
+
+  panel.style.display = 'block';
+  panel.innerHTML = `
+    <div class="result-panel">
+      <div class="result-header">📋 Resultado — ${nombre} (${via === 'central' ? 'Vía Central' : 'Vía Periférica'})</div>
+      <div class="result-body">
+        <div class="result-item">
+          <span class="result-label">Dosis prescrita</span>
+          <span class="result-value">${dosisRaw} ${unidad} ${unidad !== 'mg' ? `(= ${dosisMg.toFixed(2)} mg)` : ''}</span>
+        </div>
+        <div class="result-item">
+          <span class="result-label">Concentración objetivo</span>
+          <span class="result-value">${concTarget} mg/mL</span>
+        </div>
+        <div class="result-item">
+          <span class="result-label">Volumen total a preparar</span>
+          <span class="result-value big">${volTotal.toFixed(1)} mL</span>
+        </div>
+        <div class="result-item">
+          <span class="result-label">Rango de dilución (${via === 'central' ? 'central' : 'periférica'})</span>
+          <span class="result-value">${dilRange || '—'}</span>
+        </div>
+        <div class="result-item">
+          <span class="result-label">Tiempo de administración</span>
+          <span class="result-value">${tiempoAdm || '—'}</span>
+        </div>
+        <div class="result-item">
+          <span class="result-label">Dosis por Kg de Peso (ref.)</span>
+          <span class="result-value" style="font-size:0.85rem;">${m.dosis_kg || '—'}</span>
+        </div>
+        ${rateHtml}
+      </div>
+    </div>
+    ${alertaFoto}
+    ${alertaObs}
+  `;
+}
+
+// Init
+populateSelect();
+renderList();
+</script>
+</body>
+</html>
